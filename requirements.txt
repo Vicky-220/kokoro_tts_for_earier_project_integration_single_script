@@ -1,0 +1,5 @@
+numpy
+pyaudio
+kokoro
+
+# run : pip install -r requirements.txt
