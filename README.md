@@ -1,96 +1,177 @@
-* PRE-REQUIREMENTS:
-================
-== STEP 1 :
-=================================================================================================
-First you need to install eSpeak Engine for your operating system
+# 🔊 Setup Guide
 
-Go to the eSpeak NG GitHub Releases Page:
-Open your web browser and navigate to the official eSpeak NG releases page:
+Before using the `speak()` function, complete the following prerequisites.
+
+---
+
+# 📋 Prerequisites
+
+## Step 1 — Install eSpeak NG
+
+eSpeak NG is required for text-to-speech synthesis.
+
+### 1. Download eSpeak NG
+
+Visit the official GitHub releases page:
+
 https://github.com/espeak-ng/espeak-ng/releases
 
-Download the Correct Installer:
-Look for the latest release. In the "Assets" section for that release, you will find installer.
-Download the one appropriate for your Windows system:
+### 2. Download the appropriate installer
 
-espeak-ng-*.msi (e.g., espeak-ng-x64.msi for 64-bit Windows, which is most
-common, or espeak-ng-x86.msi for 32-bit Windows).
+From the **Assets** section, download the installer that matches your system:
 
-Run the Installer:
-Once downloaded, double-click the .msi file to run the installation wizard.
+- `espeak-ng-x64.msi` (Recommended for most users)
+- `espeak-ng-x86.msi` (32-bit Windows)
 
-Follow the on-screen prompts. You'll typically need to accept the license agreement and can usually keep the default installation options.
+### 3. Install
 
-The installer should add eSpeak NG to your system's PATH, making it accessible from command line. It will also install the necessary data files.
-* 
-* 
-*
-=================================================================================================
-== STEP 2:
-=================================================================================================
-The you need to install PORT AUDIO:
+- Double-click the downloaded `.msi` file.
+- Follow the installation wizard.
+- Keep the default installation options.
 
-Using vcpkg (Recommended for C/C++ projects with Visual Studio or CMake):
+The installer automatically:
 
-Install vcpkg:
+- Installs eSpeak NG
+- Adds it to your system **PATH**
+- Installs the required voice/data files
 
-Open PowerShell.
+---
 
+# Step 2 — Install PortAudio
+
+PortAudio is required for audio playback.
+
+## Install vcpkg
+
+Open **PowerShell** and run:
+
+```bash
 git clone https://github.com/Microsoft/vcpkg.git
+```
 
-THEN RUN THE FOLLOWING LINES ONE-BY-ONE IN THE TERMINAL TO INSTALL:
-- cd vcpkg
-- .\bootstrap-vcpkg.bat
-- .\vcpkg integrate install
+Move into the directory:
 
+```bash
+cd vcpkg
+```
 
-(to integrate with Visual Studio/MSBuild and make it available for CMake)
-# NOTE: IT NEEDED TO INSTALL Visual Studio Build Tools: with 'C++ Development Tools' before next step.
+Run the following commands one by one:
 
-Install PortAudio:
-In your vcpkg directory (using PowerShell or Command Prompt):
+```bash
+.\bootstrap-vcpkg.bat
+.\vcpkg integrate install
+```
 
-.\vcpkg install portaudio:x64-windows   # For 64-bit dynamic library
+> **Note**
+>
+> Before installing PortAudio, make sure **Visual Studio Build Tools** are installed with the **C++ Development Tools** workload.
 
-# Or for static library:
-# .\vcpkg install portaudio:x64-windows-static
+## Install PortAudio
 
-# Replace x64-windows with your target triplet if different (e.g., x86-windows)
-* 
-* 
-*
-=================================================================================================
-== STEP 3:
-=================================================================================================
+Inside the `vcpkg` directory:
 
-###### SKIP THIS STEP IF YOU DON"T HAVE GPU or CUDA supported GPU ######
-# ONLY IF YOU WANT TO USE GPU TO GENERATE AUDIO DO THIS:
+```bash
+.\vcpkg install portaudio:x64-windows
+```
 
-# Run this line in the terminal to check the cuda support in your environment :
-- python -c "import torch; print(torch.cuda.is_available(), torch.version.cuda, torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'No GPU')"
+For a static library instead:
 
-* If it prints False → PyTorch in your environment is CPU-only.
-* If True but CUDA version is None → mismatch.
+```bash
+.\vcpkg install portaudio:x64-windows-static
+```
 
+If you're using a different architecture, replace `x64-windows` with your desired triplet (e.g. `x86-windows`).
 
-*first uninstall the torch if you already have incase you have cpu only or mismatched CUDA:
-- pip uninstall torch torchvision torchaudio -y
+---
 
-check your CUDA version : 
-run this:
-- nvidia-smi
+# Step 3 — Enable GPU Acceleration (Optional)
 
-* and reinstall it like this
-run this:
-- pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu124
-                                                                                          |
-                                                                    change this based on your cuda version example:
-                                                        here 'cu124' = CUDA 12.4, supported by RTX 4050 and any CUDA VERSION = 12.4+ also. 
-                                                                    If you want CUDA 12.1, replace 'cu124' with 'cu121'.
+> **Skip this section if you do not have an NVIDIA CUDA-supported GPU.**
 
-# run this line to verify CUDA in the package: 
-- python -c "import torch; print(torch.cuda.is_available(), torch.version.cuda, torch.cuda.get_device_name(0))"
-==========================================================================================================================================================================================
-* 
-* 
-*
-**NOW YOU CAN USE THE 'speak()' FUNCTION FROM THE 'Speak.py' PYTHON FILE AND USE IT IN YOUR PROJECTS**
+If you want faster audio generation using CUDA, follow these steps.
+
+## Check CUDA Support
+
+```bash
+python -c "import torch; print(torch.cuda.is_available(), torch.version.cuda, torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'No GPU')"
+```
+
+### Expected Results
+
+- `False` → CPU-only PyTorch is installed.
+- `True` + `CUDA version` → Everything is working.
+- `True` + `None` → CUDA installation mismatch.
+
+---
+
+## Remove Existing PyTorch
+
+If your installation is CPU-only or mismatched:
+
+```bash
+pip uninstall torch torchvision torchaudio -y
+```
+
+---
+
+## Check Your CUDA Version
+
+```bash
+nvidia-smi
+```
+
+Look for the CUDA Version shown in the output.
+
+---
+
+## Install the Correct PyTorch Version
+
+Example for **CUDA 12.4**:
+
+```bash
+pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu124
+```
+
+Replace `cu124` according to your CUDA version.
+
+Examples:
+
+| CUDA Version | Install URL |
+|--------------|-------------|
+| CUDA 12.1 | `cu121` |
+| CUDA 12.4 | `cu124` |
+| CUDA 12.6 | `cu126` |
+
+---
+
+## Verify CUDA Installation
+
+```bash
+python -c "import torch; print(torch.cuda.is_available(), torch.version.cuda, torch.cuda.get_device_name(0))"
+```
+
+If everything is configured correctly, it should print:
+
+- `True`
+- CUDA version
+- Your GPU name
+
+---
+
+# ✅ Done!
+
+After completing the steps above, you can simply import and use the `speak()` function from `Speak.py` in your own projects.
+
+```python
+from Speak import speak
+
+speak("Hello World!")
+```
+
+---
+
+## Notes
+
+- Windows is the officially tested platform.
+- GPU acceleration is optional.
+- CPU mode works perfectly fine if you don't have an NVIDIA GPU.
